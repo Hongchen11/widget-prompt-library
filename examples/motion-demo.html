@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9 種網頁動效 Demo</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif;background:#fff;color:#000;font-weight:700;overflow-x:hidden}
+  ::selection{background:#00e5ff}
+  .tag{display:inline-block;font-size:12px;letter-spacing:2px;padding:4px 10px;border:2px solid #000;margin-bottom:14px}
+  h2{font-size:clamp(28px,5vw,52px);line-height:1.1;margin-bottom:12px}
+  p.desc{font-weight:400;font-size:16px;line-height:1.7;max-width:640px;color:#333}
+  section{padding:90px 6vw;border-top:2px solid #000;position:relative}
+  .num{font-size:14px;letter-spacing:3px;margin-bottom:8px}
+  .r{color:#ff004c}.g{color:#00c853}.b{color:#2962ff}
+
+  /* 5 開場動畫 */
+  #intro{position:fixed;inset:0;background:#000;color:#fff;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.77,0,.18,1)}
+  #intro.done{transform:translateY(-100%)}
+  #intro .word{font-size:clamp(36px,8vw,84px);letter-spacing:4px}
+  #intro .word span{display:inline-block;opacity:0;transform:translateY(30px);animation:rise .5s ease forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  #intro .bar{width:180px;height:4px;background:#333;margin-top:24px;overflow:hidden}
+  #intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff004c,#00e676,#2962ff);animation:load 1.1s ease forwards}
+  @keyframes load{to{width:100%}}
+
+  /* 2 吸頂導航 + 4 懸停選單 */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;height:72px;transition:all .3s;background:transparent}
+  nav.solid{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);height:56px;box-shadow:0 2px 0 #000}
+  nav .logo{font-size:20px;letter-spacing:2px}
+  nav .links{display:flex;gap:28px;align-items:center;font-size:15px}
+  nav a{color:#000;text-decoration:none}
+  nav a.active{box-shadow:inset 0 -3px 0 #ff004c}
+  .has-menu{position:relative;padding:10px 0;cursor:pointer}
+  .has-menu .chev{display:inline-block;transition:transform .2s}
+  .has-menu:hover .chev,.has-menu:focus-within .chev{transform:rotate(180deg)}
+  .menu{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);width:340px;background:#fff;border:2px solid #000;box-shadow:6px 6px 0 #000;padding:18px;opacity:0;pointer-events:none;transition:all .2s}
+  .has-menu:hover .menu,.has-menu:focus-within .menu{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .menu a{display:block;padding:8px 6px;font-weight:400}
+  .menu a b{display:block}
+  .menu a:hover{background:#f2f2f2}
+  .cta{background:#000;color:#fff!important;padding:9px 18px}
+  @media(max-width:760px){nav .links a:not(.cta){display:none}.has-menu{display:none}}
+
+  /* 1 視差滾動 */
+  .hero{height:110vh;padding:0;border-top:none;overflow:hidden;background:linear-gradient(#e8f6ff,#fff)}
+  .layer{position:absolute;left:0;right:0;bottom:0;will-change:transform}
+  .hero .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:5;padding:0 6vw}
+  .hero h1{font-size:clamp(40px,9vw,110px);line-height:1.02;letter-spacing:1px}
+  .hero .sub{font-weight:400;margin-top:16px;font-size:17px}
+  .scroll-hint{margin-top:36px;font-size:13px;letter-spacing:3px;animation:bounce 1.6s infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+  /* 3 滾動漸顯 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:36px}
+  .card{border:2px solid #000;padding:26px;box-shadow:6px 6px 0 #000;background:#fff}
+  .card .dot{width:18px;height:18px;border-radius:50%;margin-bottom:16px}
+  .card h3{font-size:20px;margin-bottom:8px}
+  .card p{font-weight:400;line-height:1.6;color:#333;font-size:15px}
+  [data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .6s ease-out,transform .6s ease-out}
+  [data-reveal].in{opacity:1;transform:none}
+
+  /* 6 跑馬燈 */
+  .marquee{overflow:hidden;border-top:2px solid #000;border-bottom:2px solid #000;padding:16px 0;background:#000;color:#fff;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .marquee .track{display:flex;gap:48px;width:max-content;animation:mq 18s linear infinite;font-size:22px;letter-spacing:2px;white-space:nowrap}
+  .marquee:hover .track{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* 7 橫向滾動 */
+  .hwrap{height:340vh;padding:0;border-top:2px solid #000}
+  .hsticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .hhead{padding:0 6vw}
+  .htrack{display:flex;gap:24px;padding:36px 6vw 10px;width:max-content;will-change:transform}
+  .hcard{width:min(62vw,520px);height:46vh;border:2px solid #000;box-shadow:8px 8px 0 #000;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;color:#fff}
+  .hcard h3{font-size:30px}.hcard p{font-weight:400;margin-top:6px}
+  .hprog{height:6px;background:#eee;margin:26px 6vw 0}
+  .hprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff004c,#00e676,#2962ff)}
+
+  /* 8 遮罩展開 */
+  .maskbox{position:relative;height:56vh;margin-top:36px;overflow:hidden;border:2px solid #000}
+  .maskbox .scene{position:absolute;inset:0;transform:scale(1.15);transition:transform 1.1s cubic-bezier(.77,0,.18,1);
+    background:linear-gradient(135deg,#ff004c 0%,#ff9100 30%,#00e676 60%,#2962ff 100%);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(30px,6vw,64px);letter-spacing:3px}
+  .maskbox .cover{position:absolute;inset:0;background:#000;transform-origin:left;transition:transform .9s cubic-bezier(.77,0,.18,1);z-index:2}
+  .maskbox.in .cover{transform:scaleX(0)}
+  .maskbox.in .scene{transform:scale(1)}
+
+  /* 9 滾動敘事 */
+  .story{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+  .step{min-height:95vh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .4s}
+  .step.on{opacity:1}
+  .step h3{font-size:clamp(24px,3.4vw,40px);margin-bottom:12px}
+  .step p{font-weight:400;line-height:1.8;color:#333}
+  .visual{position:sticky;top:12vh;height:72vh;border:2px solid #000;box-shadow:8px 8px 0 #000;overflow:hidden}
+  .visual .pane{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(28px,4.5vw,56px);letter-spacing:2px;opacity:0;transform:scale(1.06);transition:all .6s ease}
+  .visual .pane.on{opacity:1;transform:scale(1)}
+  @media(max-width:760px){.story{grid-template-columns:1fr}.visual{top:64px;height:38vh;order:-1}.step{min-height:70vh}}
+
+  footer{padding:70px 6vw;border-top:2px solid #000;text-align:center}
+  footer .big{font-size:clamp(26px,5vw,48px)}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- 5 開場動畫 -->
+<div id="intro"><div class="word" id="introWord"></div><div class="bar"><i></i></div></div>
+
+<!-- 2 吸頂導航 + 4 懸停選單 -->
+<nav id="nav">
+  <div class="logo">MOTION<span class="r">.</span></div>
+  <div class="links">
+    <a href="#parallax" data-spy="parallax">視差</a>
+    <a href="#reveal" data-spy="reveal">漸顯</a>
+    <div class="has-menu" tabindex="0">更多動效 <span class="chev">▾</span>
+      <div class="menu">
+        <a href="#hscroll"><b>橫向滾動</b>垂直捲動驅動水平移動</a>
+        <a href="#mask"><b>遮罩展開</b>黑幕拉開揭露畫面</a>
+        <a href="#story"><b>滾動敘事</b>捲動進度切換內容</a>
+      </div>
+    </div>
+    <a class="cta" href="#story">開始看</a>
+  </div>
+</nav>
+
+<!-- 1 視差滾動 -->
+<header class="hero" id="parallax">
+  <svg class="layer" data-speed="0.15" viewBox="0 0 1440 420" preserveAspectRatio="none" style="height:55vh"><path d="M0,420 L240,140 L480,320 L720,90 L960,300 L1200,150 L1440,330 L1440,420 Z" fill="#b3e5fc"/></svg>
+  <svg class="layer" data-speed="0.35" viewBox="0 0 1440 420" preserveAspectRatio="none" style="height:45vh"><path d="M0,420 L200,220 L440,360 L700,180 L980,350 L1220,230 L1440,370 L1440,420 Z" fill="#2962ff" opacity=".55"/></svg>
+  <svg class="layer" data-speed="0.6" viewBox="0 0 1440 420" preserveAspectRatio="none" style="height:34vh"><path d="M0,420 L260,300 L520,390 L820,270 L1100,385 L1440,310 L1440,420 Z" fill="#000"/></svg>
+  <div class="title" id="heroTitle">
+    <div class="num">01 · PARALLAX</div>
+    <h1>9 種<br><span class="r">網</span><span class="g">頁</span><span class="b">動</span>效</h1>
+    <p class="sub">往下捲，每一種都親自體驗一次。導航列（02 吸頂）和「更多動效」（04 懸停選單）也已經在運作了。</p>
+    <div class="scroll-hint">SCROLL ↓</div>
+  </div>
+</header>
+
+<!-- 6 跑馬燈 -->
+<div class="marquee"><div class="track" id="mqTrack"></div></div>
+
+<!-- 3 滾動漸顯 -->
+<section id="reveal">
+  <div class="num">03 · SCROLL REVEAL</div>
+  <h2>滾動漸顯</h2>
+  <p class="desc">卡片捲入畫面時依序淡入上移。IntersectionObserver 觸發、只播一次、兄弟元素錯開 80ms。</p>
+  <div class="grid">
+    <div class="card" data-reveal><div class="dot" style="background:#ff004c"></div><h3>淡入</h3><p>opacity 0 → 1，600ms ease-out。</p></div>
+    <div class="card" data-reveal><div class="dot" style="background:#00c853"></div><h3>上移</h3><p>translateY(24px) → 0，只用 transform 不卡頓。</p></div>
+    <div class="card" data-reveal><div class="dot" style="background:#2962ff"></div><h3>錯開</h3><p>stagger 讓整排卡片有節奏地出現。</p></div>
+    <div class="card" data-reveal><div class="dot" style="background:#ff9100"></div><h3>只播一次</h3><p>出現後就解除觀察，往回捲不會重播。</p></div>
+  </div>
+</section>
+
+<!-- 7 橫向滾動 -->
+<section class="hwrap" id="hscroll">
+  <div class="hsticky">
+    <div class="hhead">
+      <div class="num">07 · HORIZONTAL SCROLL</div>
+      <h2>橫向滾動</h2>
+      <p class="desc">繼續往下捲，卡片會橫向移動。跟跑馬燈的差別：這個由你的捲動控制，可以停、可以回。</p>
+    </div>
+    <div class="htrack" id="htrack">
+      <div class="hcard" style="background:#ff004c"><h3>卡片 1</h3><p>垂直捲動 → 水平位移</p></div>
+      <div class="hcard" style="background:#00c853"><h3>卡片 2</h3><p>進度條同步顯示位置</p></div>
+      <div class="hcard" style="background:#2962ff"><h3>卡片 3</h3><p>適合作品集、產品線</p></div>
+      <div class="hcard" style="background:#000"><h3>卡片 4</h3><p>手機版改回手指橫滑</p></div>
+      <div class="hcard" style="background:#ff9100"><h3>卡片 5</h3><p>捲到底就接回正常頁面</p></div>
+    </div>
+    <div class="hprog"><i id="hprogBar"></i></div>
+  </div>
+</section>
+
+<!-- 8 遮罩展開 -->
+<section id="mask">
+  <div class="num">08 · MASK REVEAL</div>
+  <h2>遮罩展開</h2>
+  <p class="desc">黑幕由左往右拉開，底下的畫面同時從 1.15 倍縮回正常大小，像拉開布幕。</p>
+  <div class="maskbox" id="maskbox"><div class="scene">REVEALED</div><div class="cover"></div></div>
+</section>
+
+<!-- 9 滾動敘事 -->
+<section id="story">
+  <div class="num">09 · SCROLLYTELLING</div>
+  <h2>滾動敘事</h2>
+  <p class="desc" style="margin-bottom:20px">左邊文字捲動，右邊畫面固定並隨段落切換。</p>
+  <div class="story">
+    <div>
+      <div class="step" data-step="0"><h3>第一步：抓住注意力</h3><p>開場動畫和視差滾動負責第一印象，讓人願意停下來往下捲。</p></div>
+      <div class="step" data-step="1"><h3>第二步：建立節奏</h3><p>滾動漸顯和跑馬燈讓內容有呼吸感，不會一整頁同時砸過來。</p></div>
+      <div class="step" data-step="2"><h3>第三步：展示作品</h3><p>橫向滾動和遮罩展開適合放作品集，揭露的瞬間就是記憶點。</p></div>
+      <div class="step" data-step="3"><h3>第四步：講完故事</h3><p>滾動敘事把複雜概念拆成段落，一步一步帶讀者理解，最後收在行動呼籲。</p></div>
+    </div>
+    <div class="visual" id="visual">
+      <div class="pane on" style="background:#ff004c">ATTENTION</div>
+      <div class="pane" style="background:#00c853">RHYTHM</div>
+      <div class="pane" style="background:#2962ff">SHOWCASE</div>
+      <div class="pane" style="background:#000">STORY</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="big">9 種動效，全部免費技術。</div>
+  <p class="desc" style="margin:14px auto 0">原生 CSS/JS 就能做完，不用付費套件。Prompt 在前端庫 nine-motion-effects-prompts.md。</p>
+</footer>
+
+<script>
+// 5 開場動畫
+const word="MOTION 9";
+document.getElementById('introWord').innerHTML=[...word].map((c,i)=>`<span style="animation-delay:${i*60}ms">${c===' '?'&nbsp;':c}</span>`).join('');
+setTimeout(()=>document.getElementById('intro').classList.add('done'),1500);
+
+// 6 跑馬燈內容（複製兩份無縫循環）
+const items=['視差滾動','吸頂導航','滾動漸顯','懸停選單','開場動畫','跑馬燈','橫向滾動','遮罩展開','滾動敘事'];
+const seq=items.map(t=>`<span>${t} ✦</span>`).join('');
+document.getElementById('mqTrack').innerHTML=seq+seq;
+
+// 2 吸頂導航狀態 + 1 視差 + 7 橫向滾動
+const nav=document.getElementById('nav'),layers=document.querySelectorAll('.layer'),
+      heroTitle=document.getElementById('heroTitle'),hwrap=document.getElementById('hscroll'),
+      htrack=document.getElementById('htrack'),hprog=document.getElementById('hprogBar');
+function onScroll(){
+  const y=scrollY;
+  nav.classList.toggle('solid',y>80);
+  if(y<innerHeight*1.2){
+    layers.forEach(l=>l.style.transform=`translate3d(0,${y*parseFloat(l.dataset.speed)}px,0)`);
+    heroTitle.style.opacity=Math.max(0,1-y/(innerHeight*.7));
+    heroTitle.style.transform=`translateY(${y*.25}px)`;
+  }
+  const r=hwrap.getBoundingClientRect(),total=hwrap.offsetHeight-innerHeight;
+  const p=Math.min(1,Math.max(0,-r.top/total));
+  const maxX=htrack.scrollWidth-innerWidth;
+  htrack.style.transform=`translate3d(${-p*maxX}px,0,0)`;
+  hprog.style.width=(p*100)+'%';
+}
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});onScroll();
+
+// 3 滾動漸顯（stagger）
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    const sibs=[...e.target.parentElement.querySelectorAll('[data-reveal]')];
+    e.target.style.transitionDelay=(sibs.indexOf(e.target)*80)+'ms';
+    e.target.classList.add('in');io.unobserve(e.target);
+  }}),{threshold:.15});
+document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el));
+
+// 8 遮罩展開
+const mio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');mio.unobserve(e.target);}
+}),{threshold:.35});
+mio.observe(document.getElementById('maskbox'));
+
+// 9 滾動敘事 + 導航 scrollspy
+const panes=document.querySelectorAll('#visual .pane');
+const sio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s===e.target));
+    panes.forEach((p,i)=>p.classList.toggle('on',i==e.target.dataset.step));
+  }}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.step').forEach(s=>sio.observe(s));
+const spy=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)document.querySelectorAll('[data-spy]').forEach(a=>a.classList.toggle('active',a.dataset.spy===e.target.id));
+}),{rootMargin:'-40% 0px -55% 0px'});
+['parallax','reveal'].forEach(id=>spy.observe(document.getElementById(id)));
+</script>
+</body>
+</html>
