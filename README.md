@@ -24,6 +24,10 @@ Nine widget prompts: particle sculpture, drum machine, sky clock, holographic ti
 
 > Inspired by a Threads post by felixleezd showcasing GPT-6.3 Astra UI widgets. The original author did not publish prompts; these are independently reverse-engineered from the visuals, with credit to the original post.
 
+### More UI Widgets — `prompts/more-ui-widgets.md`
+
+Six additional widget prompts from the second half of the same showcase: quick note, sound lab, photo stack, step chart, world clock, sun path. Same format — purpose, visual analysis, copy-paste prompt, tunable parameters, notes. That makes 15 widget prompts in total.
+
 ### Motion Effects — [`prompts/nine-motion-effects.md`](prompts/nine-motion-effects.md)
 Nine essential web motion effects with prompts: parallax scrolling, sticky navigation, scroll reveal, hover menu, intro animation, marquee, horizontal scroll, mask reveal, scrollytelling.
 
